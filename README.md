@@ -1,134 +1,201 @@
-# Sistema CRUD Full-Stack MVC – Distritos
+# 🗺️ Sistema CRUD Full-Stack MVC – Distritos
 
-> **Stack:** Node.js · Express · MySQL2 · Vite · Vanilla JS
+Sistema de mantenimiento de distritos con arquitectura desacoplada, desarrollado como proyecto académico para SENATI.
 
 ---
 
-## 📁 Estructura de Carpetas
+## 📋 Descripción
+
+Aplicación web Full-Stack para gestionar el catálogo de distritos del Perú. Permite realizar operaciones **CRUD** (Crear, Leer, Actualizar, Eliminar) con paginación, búsqueda multicriterio y procedimientos almacenados en base de datos.
+
+---
+
+## 🛠️ Tecnologías Utilizadas
+
+### Backend
+- **Node.js** – Entorno de ejecución
+- **Express.js** – Framework web
+- **mysql2** – Conexión a MySQL con soporte de Promesas
+- **dotenv** – Variables de entorno
+- **cors** – Control de acceso entre dominios
+- **nodemon** – Reinicio automático en desarrollo
+
+### Frontend
+- **Vite** – Entorno de desarrollo rápido
+- **JavaScript Vanilla** – Sin frameworks
+- **Fetch API** – Consumo de endpoints REST
+- **HTML5 + CSS3** – Manipulación dinámica del DOM
+
+### Base de Datos
+- **MySQL / MariaDB (XAMPP)** – Motor de base de datos
+- **phpMyAdmin** – Administración visual
+
+---
+
+## 📁 Estructura del Proyecto
 
 ```
 proyecto-distritos/
 ├── backend/
 │   ├── src/
 │   │   ├── config/
-│   │   │   └── db.js               ← Pool de conexión MySQL (Promesas)
+│   │   │   └── db.js                 ← Pool de conexión MySQL
 │   │   ├── models/
-│   │   │   └── distritoModel.js    ← Consultas SQL (CRUD + paginación)
+│   │   │   └── distritoModel.js      ← Consultas SQL (CRUD + paginación)
 │   │   ├── controllers/
 │   │   │   └── distritoController.js ← Lógica de negocio y errores
 │   │   └── routes/
-│   │       └── distritoRoutes.js   ← Endpoints RESTful
-│   ├── server.js                   ← Punto de entrada Express
-│   ├── .env.example                ← Variables de entorno (plantilla)
+│   │       └── distritoRoutes.js     ← Endpoints RESTful
+│   ├── server.js                     ← Punto de entrada Express
+│   ├── .env.example                  ← Plantilla de variables de entorno
 │   └── package.json
 │
 ├── frontend/
 │   ├── src/
-│   │   ├── main.js                 ← Lógica del listado (index)
-│   │   └── nuevo.js               ← Lógica del formulario de alta
-│   ├── index.html                  ← Grilla + buscador + paginación
-│   ├── nuevo.html                  ← Formulario de registro
-│   ├── vite.config.js              ← Proxy hacia el backend
+│   │   ├── main.js                   ← Lógica del listado principal
+│   │   └── nuevo.js                  ← Lógica del formulario de alta
+│   ├── index.html                    ← Grilla + buscador + paginación
+│   ├── nuevo.html                    ← Formulario de registro
+│   ├── vite.config.js                ← Proxy hacia el backend
 │   └── package.json
 │
 └── database/
-    └── schema.sql                  ← DDL + 30 registros de prueba
+    └── schema.sql                    ← DDL + datos + procedimientos almacenados
 ```
 
 ---
 
-## 🗄️ 1 · Base de Datos
+## 🗄️ Base de Datos
 
-```bash
-# Importar esquema y datos de prueba
-mysql -u root -p < database/schema.sql
-```
+**Nombre:** `ventas_db`
 
----
+### Tabla `distritos`
 
-## ⚙️ 2 · Configurar el Backend
+| Campo | Tipo | Descripción |
+|---|---|---|
+| `id_dis` | INT AI PK | Identificador único |
+| `nom_dis` | VARCHAR(100) | Nombre del distrito |
+| `cod_postal` | VARCHAR(10) | Código postal |
+| `poblacion` | INT UNSIGNED | Población del distrito |
 
-```bash
-cd backend
+### Procedimientos Almacenados
 
-# Copiar variables de entorno y editarlas
-cp .env.example .env
-# → Edita .env con tu host, usuario y contraseña de MySQL
-
-# Instalar dependencias
-npm install
-
-# Ejecutar en modo desarrollo (nodemon)
-npm run dev
-
-# ✅  Backend corriendo en http://localhost:3000
-```
-
-### Variables de entorno (`.env`)
-
-| Variable      | Valor por defecto | Descripción              |
-|---------------|-------------------|--------------------------|
-| `DB_HOST`     | `localhost`       | Host del servidor MySQL  |
-| `DB_PORT`     | `3306`            | Puerto MySQL             |
-| `DB_USER`     | `root`            | Usuario MySQL            |
-| `DB_PASSWORD` | _(vacío)_         | Contraseña MySQL         |
-| `DB_NAME`     | `ventas_db`       | Nombre de la base        |
-| `PORT`        | `3000`            | Puerto del servidor Node |
+| Procedimiento | Descripción |
+|---|---|
+| `sp_listar_distritos` | Lista con paginación y búsqueda multicriterio |
+| `sp_obtener_distrito` | Obtiene un distrito por ID |
+| `sp_crear_distrito` | Inserta y devuelve el nuevo ID |
+| `sp_actualizar_distrito` | Edita y devuelve filas afectadas |
+| `sp_eliminar_distrito` | Elimina y devuelve filas afectadas |
+| `sp_buscar_por_nombre` | Filtra solo por nombre |
+| `sp_estadisticas_distritos` | Total, suma, promedio, máx y mín de población |
 
 ---
 
-## 🖥️ 3 · Ejecutar el Frontend
+## ⚙️ Instalación y Configuración
 
-```bash
-cd frontend
+### Requisitos previos
+- Node.js v18 o superior
+- XAMPP con MySQL/MariaDB activo
+- Git
 
-# Instalar dependencias
-npm install
+### 1 · Base de Datos
 
-# Iniciar Vite (modo desarrollo)
-npm run dev
+Importar en **phpMyAdmin → ventas_db → SQL** el archivo:
 
-# ✅  Frontend disponible en http://localhost:5173
-```
+    database/schema.sql
 
-> El proxy de Vite redirige `/api/*` → `http://localhost:3000/api/*` automáticamente, sin problemas de CORS.
+Contiene la tabla, 50 registros de prueba y todos los procedimientos almacenados.
+
+### 2 · Backend
+
+    cd backend
+    cp .env.example .env
+
+Editar `.env`:
+
+    DB_HOST=localhost
+    DB_PORT=3306
+    DB_USER=root
+    DB_PASSWORD=
+    DB_NAME=ventas_db
+    PORT=3000
+
+Instalar y ejecutar:
+
+    npm install
+    npm run dev
+
+✅ Backend corriendo en http://localhost:3000
+
+### 3 · Frontend
+
+    cd frontend
+    npm install
+    npm run dev
+
+✅ Frontend disponible en http://localhost:5173
 
 ---
 
 ## 🔌 API Endpoints
 
-| Método | URL                          | Descripción                              |
-|--------|------------------------------|------------------------------------------|
-| GET    | `/api/distritos`             | Listar (soporta `?page=&limit=&q=`)      |
-| GET    | `/api/distritos/:id`         | Obtener un distrito                      |
-| POST   | `/api/distritos`             | Crear distrito                           |
-| PUT    | `/api/distritos/:id`         | Actualizar distrito                      |
-| DELETE | `/api/distritos/:id`         | Eliminar distrito                        |
+| Método | Endpoint | Descripción |
+|---|---|---|
+| GET | `/api/distritos` | Listar (soporta `?page=&limit=&q=`) |
+| GET | `/api/distritos/:id` | Obtener un distrito |
+| POST | `/api/distritos` | Crear distrito |
+| PUT | `/api/distritos/:id` | Actualizar distrito |
+| DELETE | `/api/distritos/:id` | Eliminar distrito |
 
 ### Ejemplo de respuesta paginada
 
-```json
-{
-  "data": [
-    { "id_dis": 1, "nom_dis": "Miraflores", "cod_postal": "15074" }
-  ],
-  "meta": {
-    "total": 30,
-    "page": 1,
-    "limit": 10,
-    "totalPages": 3
-  }
-}
-```
+    {
+      "data": [
+        {
+          "id_dis": 1,
+          "nom_dis": "Miraflores",
+          "cod_postal": "15074",
+          "poblacion": 85065
+        }
+      ],
+      "meta": {
+        "total": 50,
+        "page": 1,
+        "limit": 10,
+        "totalPages": 5
+      }
+    }
 
 ---
 
 ## ✅ Funcionalidades
 
-- **CRUD completo**: crear, leer, editar y eliminar distritos.
-- **Paginación** con navegación numerada y botones anterior/siguiente.
-- **Búsqueda multicriterio** por ID, nombre o código postal (`LIKE %q%`).
-- **Modal de edición** inline sin recargar la página.
-- **Validación** de campos en el formulario de alta.
-- **Toast de notificaciones** para confirmar acciones.
-- **Redirección automática** al index tras registrar un nuevo distrito.
+- ✔️ Listado de distritos con tabla dinámica
+- ✔️ Paginación con navegación numerada
+- ✔️ Búsqueda multicriterio por ID, nombre o código postal
+- ✔️ Modal de edición inline sin recargar la página
+- ✔️ Formulario de alta con validación
+- ✔️ Eliminación con confirmación
+- ✔️ Toast de notificaciones
+- ✔️ Redirección automática tras registrar
+- ✔️ Procedimientos almacenados en MySQL
+- ✔️ Arquitectura MVC desacoplada
+
+---
+
+## 🚀 Comandos Rápidos
+
+    # Backend
+    cd backend && npm run dev
+
+    # Frontend
+    cd frontend && npm run dev
+
+---
+
+## 👨‍💻 Autor
+
+Desarrollado como proyecto académico – **SENATI**
+Curso: Desarrollo de Aplicaciones Web Full-Stack
+Docente: Remigio Huarcaya Almeydagit init
