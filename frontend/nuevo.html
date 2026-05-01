@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Distritos – Nuevo</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root { --color-primary: #2563eb; --color-bg: #f1f5f9; --color-card: #ffffff; --color-border: #e2e8f0; --color-muted: #64748b; --radius: 8px; }
+    body { font-family: 'Segoe UI', sans-serif; background: var(--color-bg); color: #1e293b; min-height: 100vh; }
+    header { background: var(--color-primary); color: #fff; padding: 1rem 2rem; display: flex; align-items: center; gap: 1rem; }
+    header a { color: #fff; text-decoration: none; font-size: 1.2rem; }
+    header h1 { font-size: 1.4rem; }
+    .container { max-width: 520px; margin: 3rem auto; padding: 0 1rem; }
+    .card { background: var(--color-card); border-radius: var(--radius); box-shadow: 0 1px 4px rgba(0,0,0,.1); padding: 2rem 2.5rem; }
+    .card h2 { margin-bottom: 1.5rem; font-size: 1.2rem; }
+    .form-group { margin-bottom: 1.2rem; }
+    .form-group label { display: block; font-size: .88rem; margin-bottom: .4rem; color: var(--color-muted); }
+    .form-group input { width: 100%; padding: .6rem .9rem; border: 1px solid var(--color-border); border-radius: var(--radius); font-size: .95rem; outline: none; }
+    .form-group input:focus { border-color: var(--color-primary); }
+    .error-msg { color: #dc2626; font-size: .82rem; margin-top: .3rem; display: none; }
+    .actions { display: flex; gap: .8rem; margin-top: 1.5rem; justify-content: flex-end; }
+    .btn-cancel { padding: .55rem 1.1rem; border: 1px solid var(--color-border); background: #fff; border-radius: var(--radius); cursor: pointer; font-size: .9rem; text-decoration: none; color: inherit; }
+    .btn-submit { padding: .55rem 1.4rem; background: var(--color-primary); color: #fff; border: none; border-radius: var(--radius); cursor: pointer; font-size: .9rem; font-weight: 600; }
+    .btn-submit:hover { background: #1d4ed8; }
+    .btn-submit:disabled { opacity: .6; cursor: default; }
+  </style>
+</head>
+<body>
+<header>
+  <a href="/">←</a>
+  <h1>Nuevo Distrito</h1>
+</header>
+<div class="container">
+  <div class="card">
+    <h2>📝 Registrar Distrito</h2>
+
+    <div class="form-group">
+      <label>Nombre del Distrito <span style="color:#dc2626">*</span></label>
+      <input type="text" id="nom_dis" placeholder="Ej: Miraflores" maxlength="100" />
+      <span class="error-msg" id="err_nom">El nombre es obligatorio.</span>
+    </div>
+
+    <div class="form-group">
+      <label>Código Postal <span style="color:#dc2626">*</span></label>
+      <input type="text" id="cod_postal" placeholder="Ej: 15074" maxlength="10" />
+      <span class="error-msg" id="err_cod">El código postal es obligatorio.</span>
+    </div>
+
+    <div class="form-group">
+      <label>Población</label>
+      <input type="number" id="poblacion" placeholder="Ej: 85000" min="0" />
+    </div>
+
+    <div class="actions">
+      <a href="/" class="btn-cancel">Cancelar</a>
+      <button class="btn-submit" id="btnGuardar">Guardar</button>
+    </div>
+  </div>
+</div>
+<script type="module" src="/src/nuevo.js"></script>
+</body>
+</html>

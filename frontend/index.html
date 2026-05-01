@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Distritos – Listado</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-primary: #2563eb;
+      --color-danger:  #dc2626;
+      --color-bg:      #f1f5f9;
+      --color-card:    #ffffff;
+      --color-border:  #e2e8f0;
+      --color-text:    #1e293b;
+      --color-muted:   #64748b;
+      --radius:        8px;
+    }
+    body { font-family: 'Segoe UI', sans-serif; background: var(--color-bg); color: var(--color-text); min-height: 100vh; }
+
+    header { background: var(--color-primary); color: #fff; padding: 1rem 2rem; display: flex; align-items: center; justify-content: space-between; }
+    header h1 { font-size: 1.4rem; }
+    header a.btn-new { background: #fff; color: var(--color-primary); text-decoration: none; padding: .45rem 1.1rem; border-radius: var(--radius); font-weight: 600; font-size: .9rem; }
+    header a.btn-new:hover { opacity: .85; }
+
+    .container { max-width: 1100px; margin: 2rem auto; padding: 0 1rem; }
+
+    .search-bar { display: flex; gap: .6rem; margin-bottom: 1.2rem; }
+    .search-bar input { flex: 1; padding: .55rem .9rem; border: 1px solid var(--color-border); border-radius: var(--radius); font-size: .95rem; outline: none; }
+    .search-bar input:focus { border-color: var(--color-primary); }
+    .search-bar button { padding: .55rem 1.2rem; background: var(--color-primary); color: #fff; border: none; border-radius: var(--radius); cursor: pointer; font-size: .9rem; }
+    .search-bar button:hover { background: #1d4ed8; }
+
+    .card { background: var(--color-card); border-radius: var(--radius); box-shadow: 0 1px 4px rgba(0,0,0,.08); overflow: hidden; }
+    table { width: 100%; border-collapse: collapse; }
+    thead { background: var(--color-primary); color: #fff; }
+    thead th { padding: .75rem 1rem; text-align: left; font-size: .9rem; }
+    thead th.num { text-align: right; }
+    tbody tr { border-bottom: 1px solid var(--color-border); }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: #f8fafc; }
+    tbody td { padding: .7rem 1rem; font-size: .9rem; }
+    tbody td.num { text-align: right; color: var(--color-muted); font-variant-numeric: tabular-nums; }
+
+    .btn-edit, .btn-del { padding: .3rem .75rem; border: none; border-radius: 5px; cursor: pointer; font-size: .82rem; font-weight: 600; margin-right: .3rem; }
+    .btn-edit { background: #fef3c7; color: #92400e; }
+    .btn-del  { background: #fee2e2; color: var(--color-danger); }
+    .btn-edit:hover, .btn-del:hover { opacity: .8; }
+
+    .pagination { display: flex; align-items: center; justify-content: center; gap: .5rem; margin-top: 1.2rem; flex-wrap: wrap; }
+    .pagination button { padding: .4rem .85rem; border: 1px solid var(--color-border); border-radius: var(--radius); background: var(--color-card); cursor: pointer; font-size: .88rem; }
+    .pagination button:hover:not(:disabled) { background: var(--color-primary); color: #fff; border-color: var(--color-primary); }
+    .pagination button.active { background: var(--color-primary); color: #fff; border-color: var(--color-primary); }
+    .pagination button:disabled { opacity: .4; cursor: default; }
+    .pagination .info { font-size: .85rem; color: var(--color-muted); }
+
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; z-index: 100; }
+    .modal-backdrop.hidden { display: none; }
+    .modal { background: var(--color-card); border-radius: var(--radius); padding: 2rem; width: 100%; max-width: 440px; box-shadow: 0 8px 30px rgba(0,0,0,.15); }
+    .modal h2 { margin-bottom: 1.2rem; font-size: 1.15rem; }
+    .form-group { margin-bottom: 1rem; }
+    .form-group label { display: block; font-size: .88rem; margin-bottom: .35rem; color: var(--color-muted); }
+    .form-group input { width: 100%; padding: .55rem .85rem; border: 1px solid var(--color-border); border-radius: var(--radius); font-size: .95rem; outline: none; }
+    .form-group input:focus { border-color: var(--color-primary); }
+    .modal-actions { display: flex; gap: .8rem; justify-content: flex-end; margin-top: 1.2rem; }
+    .btn-cancel { padding: .5rem 1rem; border: 1px solid var(--color-border); background: #fff; border-radius: var(--radius); cursor: pointer; }
+    .btn-save   { padding: .5rem 1.2rem; background: var(--color-primary); color: #fff; border: none; border-radius: var(--radius); cursor: pointer; font-weight: 600; }
+    .btn-save:hover { background: #1d4ed8; }
+
+    #toast { position: fixed; bottom: 1.5rem; right: 1.5rem; background: #1e293b; color: #fff; padding: .75rem 1.3rem; border-radius: var(--radius); font-size: .9rem; opacity: 0; transition: opacity .3s; pointer-events: none; z-index: 200; }
+    #toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>📋 Gestión de Distritos</h1>
+  <a href="nuevo.html" class="btn-new">+ Nuevo Distrito</a>
+</header>
+
+<div class="container">
+  <div class="search-bar">
+    <input type="text" id="searchInput" placeholder="Buscar por ID, nombre o código postal…" />
+    <button id="btnSearch">Buscar</button>
+    <button id="btnClear">Limpiar</button>
+  </div>
+
+  <div class="card">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Nombre del Distrito</th>
+          <th>Código Postal</th>
+          <th class="num">Población</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody">
+        <tr><td colspan="5" style="text-align:center;padding:2rem;color:var(--color-muted)">Cargando…</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="pagination" id="pagination"></div>
+</div>
+
+<!-- Modal edición -->
+<div class="modal-backdrop hidden" id="modalBackdrop">
+  <div class="modal">
+    <h2>✏️ Editar Distrito</h2>
+    <input type="hidden" id="editId" />
+    <div class="form-group">
+      <label>Nombre del Distrito</label>
+      <input type="text" id="editNom" placeholder="Nombre" />
+    </div>
+    <div class="form-group">
+      <label>Código Postal</label>
+      <input type="text" id="editCod" placeholder="Código Postal" />
+    </div>
+    <div class="form-group">
+      <label>Población</label>
+      <input type="number" id="editPob" placeholder="Ej: 85000" min="0" />
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" id="btnCancel">Cancelar</button>
+      <button class="btn-save"   id="btnSave">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
